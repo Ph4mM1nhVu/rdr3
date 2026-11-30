@@ -261,7 +261,7 @@ let end=false,bt=2,be=null,bz=null;
 if(s.own==='p'){for(const e of ents){if(e.dead)continue;for(const z of e.zones()){const t=segT(a,s.p,z.c,z.r);if(t>=0&&t<bt){bt=t;be=e;bz=z.n}}}}
 else{const c=V(P.pos.x,P.pos.y+1.1,P.pos.z);if(!P.dead&&segT(a,s.p,c,.5)>=0){dmgP(s.dmg);end=true;burst(dust,c,4,1,.5,3)}}
 if(be){const d=s.v.clone().normalize();be.hit(bz,d,s.dmg);end=true}
-if(!end){if(s.p.y<H(s.p.x,s.p.z)){burst(dust,s.p,5,1.5,.6,3,1);end=true}for(const w of walls)if(s.p.x>w.x1&&s.p.x<w.x2&&s.p.z>w.z1&&s.p.z<w.z2&&s.p.y<3+w.h){burst(dust,s.p,6,2,.5,6,1);end=true;break}}
+if(!end){if(s.p.y<H(s.p.x,s.p.z)){burst(dust,s.p,5,1.5,.6,3,1);end=true}for(const w of walls)if(s.p.x>w.x1&&s.p.x<w.x2&&s.p.z>w.z1&&s.p.z<w.z2&&s.p.y<(w.y||3)+w.h){burst(dust,s.p,6,2,.5,6,1);end=true;break}}
 if(!s.arrow)smoke.emit(s.p,V(0,.1,0),.7,0);
 if(end||s.life<=0||s.p.distanceTo(P.pos)>600){scene.remove(s.m);shots.splice(i,1)}else{s.m.position.copy(s.p);s.m.lookAt(s.p.clone().add(s.v))}}
 for(const c of cas){if(c.rest)continue;c.vel.y-=14*dt;c.position.addScaledVector(c.vel,dt);c.rotation.x+=c.spin*dt;const gy=H(c.position.x,c.position.z)+.02;if(c.position.y<gy){c.position.y=gy;c.vel.y*=-.35;c.vel.x*=.6;c.vel.z*=.6;c.spin*=.5;if(Math.abs(c.vel.y)<.4)c.rest=true}}}
@@ -292,7 +292,7 @@ const cs={on:false,L:[],i:0,ch:0,cb:null,f:V(0,5,0),a:0,rad:4.5,hgt:.4};
 const TILDA=mkHuman("npc",-6,1,0x7a2a3a,0x3a3a4a,0xaa9a7a);TILDA.g.rotation.y=Math.PI/2;
 ST.stash=(()=>{for(let z=-100;z<=100;z+=10)for(let x=-190;x>=-260;x-=10){const h=H(x,z);if(h>4&&Math.abs(H(x+3,z)-h)<.05&&Math.abs(H(x,z+3)-h)<.05)return V(x,h,z)}return V(-190,Math.max(H(-190,0),2),0)})();
 box(1.1,.7,.7,0x5a3a1a,ST.stash.x,ST.stash.y+.35,ST.stash.z);{const l=new T.PointLight(0xffaa55,1.5,14);l.position.set(ST.stash.x,ST.stash.y+1.5,ST.stash.z);scene.add(l)}
-function obj(t,w){ST.w=w;$("obj").innerHTML="<b>CHAPTER 1 · DUST AND ASHES</b><br>"+t}
+function obj(t,w){ST.w=w;$("obj").innerHTML="<b>"+(ST.ch||"CHAPTER 1 · DUST AND ASHES")+"</b><br>"+t}
 function card(t){const c=$("card");c.textContent=t;c.style.display="flex";setTimeout(()=>c.style.display="none",4500)}
 function cut(L,cb){cs.on=true;cs.L=L;cs.i=-1;cs.cb=cb;aim=false;mL=false;K.KeyW=K.KeyA=K.KeyS=K.KeyD=K.ShiftLeft=false;if(DE.on)endDE();const b=$("bars").children;b[0].style.height="11vh";b[1].style.height="11vh";$("dlg").style.display="block";$("ch").style.display="none";$("obj").style.opacity=0;$("wp").style.display="none";$("sub").textContent="";csNext()}
 function csNext(){cs.i++;if(cs.i>=cs.L.length)return csEnd();const l=cs.L[cs.i];cs.ch=0;cs.f=l.f==="p"?V(P.pos.x,P.pos.y+1.55,P.pos.z):l.f.clone();cs.rad=l.rad||4.5;cs.hgt=l.hgt===undefined?.4:l.hgt;cs.fov=l.fov||42;cs.a=l.a!==undefined?l.a:(l.f==="p"?P.ry+.5:cs.a);
@@ -323,7 +323,7 @@ function sceneStash(){const sp=ST.stash,f=V(sp.x,sp.y+.6,sp.z);cut([
 {s:"",t:"A strongbox under a mesa overhang. Inside: deeds, telegrams, and a railroad seal.",f,rad:5},
 {s:"Elias Hart",t:"Deeds to half the valley, signed by men who never held a shovel. This is not a robbery. It is a war on paper.",f:"p",rad:4},
 {s:"",t:"Whoever holds these papers holds Dry Creek. And the railroad will come looking.",f,rad:30,hgt:12,fov:55}
-],()=>{money+=150;honor=cl(honor+5,-100,100);ST.s=6;obj("Chapter 2 - to be continued. Explore the frontier.",null);card("END OF CHAPTER 1")})}
+],()=>{money+=150;honor=cl(honor+5,-100,100);ST.s=6;ST.ch="CHAPTER 2 · THE IRON ROAD";obj("Ride back to Dry Creek and warn Tilda",TILDA.g.position);card("END OF CHAPTER 1");setTimeout(()=>card("CHAPTER 2 · THE IRON ROAD"),4700)})}
 function updStory(){const pp=P.pos;if(P.dead)return;
 if(ST.s===1&&pp.distanceTo(TILDA.g.position)<4.5){ST.s=-1;sceneTilda()}
 else if(ST.s===2&&sf.oil){ST.s=3;obj("Eliminate the Hollis gang",cf.p)}
@@ -331,7 +331,60 @@ else if(ST.s===3){const n=ents.filter(e=>e.kind==="out"&&!e.dead).length;if(n!==
 if(!ST.warn&&pp.distanceTo(cf.p)<55){ST.warn=1;say("Hollis: \"Well, look at that - the town sent a ghost from the past!\"",4)}
 if(n===0){ST.s=-1;ledger()}}
 else if(ST.s===4&&pp.distanceTo(TILDA.g.position)<4.5){ST.s=-1;sceneEnd()}
-else if(ST.s===5&&pp.distanceTo(ST.stash)<5){ST.s=-1;sceneStash()}}
+else if(ST.s===5&&pp.distanceTo(ST.stash)<5){ST.s=-1;sceneStash()}else if(ST.s>=6)updCh2()}
+/* ---------- chapter 2: The Iron Road ---------- */
+function flat(x0,z0){for(let r=0;r<120;r+=6)for(let a=0;a<6.28;a+=.6){const x=x0+Math.cos(a)*r,z=z0+Math.sin(a)*r,h=H(x,z);if(h>2&&Math.abs(H(x+4,z)-h)<.6&&Math.abs(H(x,z+4)-h)<.6)return V(x,h,z)}return V(x0,Math.max(H(x0,z0),2),z0)}
+const CAB=flat(125,20),CAMP=flat(320,-400);
+{const b=box(5,3,5,0x6a4a2c,CAB.x,CAB.y+1.5,CAB.z);b.receiveShadow=true;box(6,.4,6,0x3a2a1c,CAB.x,CAB.y+3.2,CAB.z);walls.push({x1:CAB.x-2.5,x2:CAB.x+2.5,z1:CAB.z-2.5,z2:CAB.z+2.5,h:3,y:CAB.y});
+for(let i=0;i<3;i++){const x=CAMP.x+Math.cos(i*2.1)*9,z=CAMP.z+Math.sin(i*2.1)*9,t=new T.Mesh(new T.ConeGeometry(2.2,2.8,6),mat(0xb8a888));t.position.set(x,H(x,z)+1.4,z);t.castShadow=true;scene.add(t)}
+const l=new T.PointLight(0xffaa55,1.6,30);l.position.set(CAMP.x,CAMP.y+3,CAMP.z);scene.add(l)}
+const ABEL=mkHuman("npc",CAB.x+4,CAB.z,0x4a5a3a,0x333344,0x5a4a3a),VANCE=mkHuman("npc",CAMP.x,CAMP.z,0x222233,0x2a2a2a,0x111111);
+function faceN(n){n.g.rotation.y=Math.atan2(P.pos.x-n.g.position.x,P.pos.z-n.g.position.z);P.ry=Math.atan2(n.g.position.x-P.pos.x,n.g.position.z-P.pos.z);rig.g.rotation.y=P.ry;return{f:V(n.g.position.x,n.g.position.y+1.55,n.g.position.z),a:n.g.rotation.y+.5}}
+function gang(n,cx,cz,r,c){const L=[];for(let i=0;i<n;i++){const a=rnd(0,6.28),d=rnd(r*.5,r);let x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(H(x,z)<.3){x=cx;z=cz}const e=mkHuman("out",x,z,c,0x333333,0x222222);e.alert=true;L.push(e)}return L}
+function cnt(L,txt,w){const n=L.filter(e=>!e.dead).length;if(n!==ST.n){ST.n=n;obj(txt+" ("+n+" left)",w)}return n}
+function sceneWarn(){const q=faceN(TILDA),tf=q.f,a=q.a;cut([
+{s:"Tilda Marsh",t:"Elias! Thank God. Railroad men rode in an hour ago, asking for you by name.",f:tf,a},
+{s:"Elias Hart",t:"Then someone talked. Stay inside, Tilda.",f:"p"},
+{s:"Tilda Marsh",t:"They are coming up the street now. Six of them, with Pacific Union badges.",f:tf,a}
+],()=>{ST.g=[...gang(3,0,-42,6,0x2a3a5a),...gang(3,0,45,6,0x2a3a5a)];ST.n=-1;ST.s=7;obj("Defend Dry Creek from the railroad agents (6 left)",V(0,3,0))})}
+function sceneJudge(){const q=faceN(TILDA),tf=q.f,a=q.a;cut([
+{s:"Tilda Marsh",t:"You are bleeding, but you are alive. Good. Those deeds are not safe in this town.",f:tf,a},
+{s:"Tilda Marsh",t:"Judge Abel Reyes keeps a cabin in the pine forest, east of here. He is the last honest judge in the territory. Take the deeds to him.",f:tf,a}
+],()=>{money+=40;say("Received $40",2.5);ST.s=8;obj("Ride east to Judge Abel Reyes in the pine forest",CAB)})}
+function sceneAbel1(){const q=faceN(ABEL),af=q.f,a=q.a;cut([
+{s:"Judge Reyes",t:"So you are the man carrying half the valley in a satchel.",f:af,a},
+{s:"Elias Hart",t:"Can you use it?",f:"p"},
+{s:"Judge Reyes",t:"I can. But wolves have been at my stock all week and I cannot leave the cabin. Clear them out, and I will tell you where the man behind all this hides.",f:af,a}
+],()=>{const p=(dx,dz)=>H(CAB.x+dx,CAB.z+dz)>.3?[CAB.x+dx,CAB.z+dz]:[CAB.x,CAB.z+8];const w1=p(-20,14),w2=p(-24,20);ST.g=[mkAnimal("wolf",w1[0],w1[1]),mkAnimal("wolf",w2[0],w2[1])];ST.n=-1;ST.s=9})}
+function sceneAbel2(){const q=faceN(ABEL),af=q.f,a=q.a;cut([
+{s:"Judge Reyes",t:"Quiet at last. You have earned the truth, Mr. Hart.",f:af,a},
+{s:"Judge Reyes",t:"The name is Garrett Vance, chief of land surveys for the Pacific Union. He runs the whole scheme from a survey camp, far out along the new rail line. Take this for the road.",f:af,a}
+],()=>{res[0]+=18;res[1]+=24;oil++;say("Received ammo and gun oil",2.5);ST.s=11;ST.amb=0;obj("Ride to Garrett Vance's survey camp",CAMP)})}
+function sceneCamp(){cut([
+{s:"",t:"Surveyor stakes, canvas tents, armed guards in Pacific Union coats. And in the middle, a man in a pressed suit.",f:V(CAMP.x,CAMP.y+3,CAMP.z),rad:26,hgt:10,fov:50,a:1},
+{s:"Elias Hart",t:"Vance. Time to settle accounts.",f:"p"}
+],()=>{ST.g=gang(7,CAMP.x,CAMP.z,16,0x2a3a5a);ST.n=-1;ST.s=12})}
+function sceneVance(){const q=faceN(VANCE),vf=q.f,a=q.a;cut([
+{s:"Garrett Vance",t:"You have no idea what you have walked into, Mr. Hart. The railroad does not lose.",f:vf,a},
+{s:"Elias Hart",t:"Neither do I, when I hold the deeds.",f:"p"},
+{s:"Garrett Vance",t:"Name your price. Every man has one.",f:vf,a,c:[
+{t:"\"No price. You will answer to the court, Mr. Vance.\"",go(){ST.end=1;honor=cl(honor+20,-100,100)},then:[{s:"Garrett Vance",t:"A court, in this territory? You will be disappointed.",f:vf,a},{s:"Elias Hart",t:"Maybe. But you will sign every page first.",f:"p"}]},
+{t:"\"Everything you carry. And your silence.\"",go(){ST.end=2;honor=cl(honor-15,-100,100);money+=300},then:[{s:"Garrett Vance",t:"A practical man. Take it, and may it keep you warm.",f:vf,a}]}]}
+],()=>{obj("Return to Dry Creek and tell Tilda it is over",TILDA.g.position);ST.s=13})}
+function sceneFinal(){const q=faceN(TILDA),tf=q.f,a=q.a;cut([
+{s:"Tilda Marsh",t:ST.end===1?"A signed confession and a telegram from Judge Reyes. The Pacific Union charter is under investigation.":"Money cannot buy a valley back, Elias, but it buys time. The railroad lawyers will be busy for years.",f:tf,a},
+{s:"Elias Hart",t:"The frontier is changing, Tilda. Men like me are what is left of the old way.",f:"p"},
+{s:"",t:"The railroad came anyway, as it always does. But Dry Creek stood - because one outlaw chose to ride back.",f:V(0,8,0),rad:70,hgt:30,fov:55,a:1}
+],()=>{money+=200;honor=cl(honor+5,-100,100);ST.s=14;obj("The story is complete. Explore the frontier freely.",null);card("THE END · THANK YOU FOR PLAYING")})}
+function updCh2(){if(P.dead)return;const pp=P.pos,k=ST.s;
+if(k===6&&pp.distanceTo(TILDA.g.position)<5){ST.s=-1;sceneWarn()}
+else if(k===7){if(cnt(ST.g,"Defend Dry Creek from the railroad agents",V(0,3,0))===0){ST.s=-1;sceneJudge()}}
+else if(k===8&&pp.distanceTo(CAB)<7){ST.s=-1;sceneAbel1()}
+else if(k===9){if(cnt(ST.g,"Kill the wolves near the cabin",CAB)===0){ST.s=10;obj("Return to Judge Reyes",ABEL.g.position)}}
+else if(k===10&&pp.distanceTo(ABEL.g.position)<5){ST.s=-1;sceneAbel2()}
+else if(k===11){const mx=(CAB.x+CAMP.x)/2,mz=(CAB.z+CAMP.z)/2;if(!ST.amb&&Math.hypot(pp.x-mx,pp.z-mz)<90){ST.amb=1;gang(4,pp.x,pp.z,55,0x4a3a2a);say("Ambush! Bandits on the trail!",3.5)}if(pp.distanceTo(CAMP)<70){ST.s=-1;sceneCamp()}}
+else if(k===12){if(cnt(ST.g,"Take out the Pacific Union guards",CAMP)===0){ST.s=-1;sceneVance()}}
+else if(k===13&&pp.distanceTo(TILDA.g.position)<5){ST.s=-1;sceneFinal()}}
 function updWp(){const w=ST.w,e=$("wp");if(!w||cs.on){e.style.display="none";return}const s=V(w.x,(w.y||0)+2.5,w.z).project(cam);if(s.z>1){e.style.display="none";return}e.style.display="block";e.style.left=cl((s.x+1)/2*innerWidth,30,innerWidth-40)+"px";e.style.top=cl((1-s.y)/2*innerHeight,70,innerHeight-90)+"px";e.textContent="◆ "+Math.round(P.pos.distanceTo(w))+"m"}
 /* ---------- input ---------- */
 function prompt(){if(subT>0)return;let t='';const dh=horse.g.position.distanceTo(P.pos);if(P.mounted)t='[E] Dismount';else if(dh<3.5)t='[E] Mount horse';else if(P.pos.distanceTo(V(13,3,-4))<9)t='[B] Buy gun oil ($'+(4*(honor<-30?1.5:honor>30?.8:1)).toFixed(2)+')';if(clean>0)t='Cleaning weapon...';$('sub').textContent=t}
